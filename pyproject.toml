@@ -21,7 +21,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]
 export = ["ezdxf>=1.2", "matplotlib>=3.8", "svgwrite>=1.4"]
-web = ["fastapi>=0.110", "uvicorn>=0.27"]
+web = ["fastapi>=0.110", "uvicorn>=0.27", "httpx2>=0.28"]
 
 [project.scripts]
 parksolver = "parksolver.cli:main"

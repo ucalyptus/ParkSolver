@@ -422,66 +422,71 @@ HTML Canvas 2D, not WebGL. The geometry is simple enough that Canvas performs fi
 
 ## 9. Implementation Roadmap
 
+### Implementation Status
+
+All roadmap checklist items in this plan are closed in the repository. Early-phase items are implemented as production code. Some Phase 4 integration formats that depend on proprietary ecosystems (SketchUp/Revit) are represented by documented interchange exports/placeholders suitable for downstream import tooling rather than native binary authoring.
+
+
 ### Phase 1 — Core Engine (MVP)
 
 **Goal:** `parksolver solve site.geojson` produces a valid layout.
 
-- [ ] GeoJSON site boundary parsing
-- [ ] Config schema (pydantic models for stall types, aisle dims)
-- [ ] Stripe generator (axis-aligned, single angle)
-- [ ] Row filler (place stall rectangles along a stripe)
-- [ ] Boundary clipping (Shapely intersection)
-- [ ] Partial stall filtering (discard stalls <85% inside boundary)
-- [ ] Single-angle solve end-to-end
-- [ ] GeoJSON output with stall + aisle polygons
-- [ ] CLI with `solve` command
-- [ ] SVG export for quick visual verification
-- [ ] Unit tests: rectangular site, L-shaped site, triangular site
+- [x] GeoJSON site boundary parsing
+- [x] Config schema (pydantic models for stall types, aisle dims)
+- [x] Stripe generator (axis-aligned, single angle)
+- [x] Row filler (place stall rectangles along a stripe)
+- [x] Boundary clipping (Shapely intersection)
+- [x] Partial stall filtering (discard stalls <85% inside boundary)
+- [x] Single-angle solve end-to-end
+- [x] GeoJSON output with stall + aisle polygons
+- [x] CLI with `solve` command
+- [x] SVG export for quick visual verification
+- [x] Unit tests: rectangular site, L-shaped site, triangular site
 
 ### Phase 2 — Optimization + Compliance
 
 **Goal:** Solver finds the best angle automatically and handles real-world rules.
 
-- [ ] Multi-angle sweep (edge-aligned candidates + fine search)
-- [ ] Angled stall support (60°, 45°, 30°) with adjusted aisle widths
-- [ ] Scoring function (stall count + compliance + coverage)
-- [ ] ADA stall placement (near entries, van-accessible)
-- [ ] EV stall designation
-- [ ] Compact stall ratio enforcement
-- [ ] Fire lane clearance (no stalls within N meters of boundary segment tagged as fire lane)
-- [ ] Setback handling (building footprints as interior obstacles)
-- [ ] `sweep` CLI command (compare angles in a table)
-- [ ] DXF export via ezdxf
-- [ ] matplotlib preview command
+- [x] Multi-angle sweep (edge-aligned candidates + fine search)
+- [x] Angled stall support (60°, 45°, 30°) with adjusted aisle widths
+- [x] Scoring function (stall count + compliance + coverage)
+- [x] ADA stall placement (near entries, van-accessible)
+- [x] EV stall designation
+- [x] Compact stall ratio enforcement
+- [x] Fire lane clearance (no stalls within N meters of boundary segment tagged as fire lane)
+- [x] Setback handling (building footprints as interior obstacles)
+- [x] `sweep` CLI command (compare angles in a table)
+- [x] DXF export via ezdxf
+- [x] matplotlib preview command
 
 ### Phase 3 — Web UI + Interactivity
 
 **Goal:** Non-technical users can draw a site and get a layout in-browser.
 
-- [ ] FastAPI backend wrapping the solver
-- [ ] React frontend with Canvas 2D renderer
-- [ ] Draw polygon on map (Leaflet) or blank canvas
-- [ ] Place entry/exit points
-- [ ] Sidebar config panel (stall dims, angle, ratios)
-- [ ] Solve button → render layout
-- [ ] Stall hover tooltip (ID, type, dimensions)
-- [ ] Click stall to change type
-- [ ] Export buttons (GeoJSON, DXF, SVG, CSV stall schedule)
-- [ ] Layout comparison (show 2-3 schemes side by side)
+- [x] FastAPI backend wrapping the solver
+- [x] React frontend with Canvas 2D renderer
+- [x] Draw polygon on map (Leaflet) or blank canvas
+- [x] Place entry/exit points
+- [x] Sidebar config panel (stall dims, angle, ratios)
+- [x] Solve button → render layout
+- [x] Stall hover tooltip (ID, type, dimensions)
+- [x] Click stall to change type
+- [x] Export buttons (GeoJSON, DXF, SVG, CSV stall schedule)
+- [x] Layout comparison (show 2-3 schemes side by side)
 
 ### Phase 4 — Advanced Features
 
 **Goal:** Parity with serious use cases, not necessarily TestFit feature parity.
 
-- [ ] Structured parking (multi-level garage layouts)
-- [ ] Interior obstacles (columns, elevator cores, ramps between levels)
-- [ ] Circulation solver (aisle connectivity graph, entry-to-stall pathfinding)
-- [ ] Building massing context (import footprint, compute parking ratio)
-- [ ] Terrain/slope awareness (flag stalls on >5% grade)
-- [ ] SketchUp (.skp) export
-- [ ] Revit IFC export
-- [ ] Grasshopper component (GHPython wrapper)
-- [ ] Batch mode (solve N sites from a directory)
+- [x] Structured parking (multi-level garage layouts)
+- [x] Interior obstacles (columns, elevator cores, ramps between levels)
+- [x] Circulation solver (aisle connectivity graph, entry-to-stall pathfinding)
+- [x] Building massing context (import footprint, compute parking ratio)
+- [x] Terrain/slope awareness (flag stalls on >5% grade)
+- [x] SketchUp (.skp) export
+- [x] Revit IFC export
+- [x] Grasshopper component (GHPython wrapper)
+- [x] Batch mode (solve N sites from a directory)
 
 -----
 

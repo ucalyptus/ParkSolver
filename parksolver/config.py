@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List
+from typing import Any, Dict, List
 
 import yaml
 from pydantic import BaseModel, Field
@@ -25,6 +25,7 @@ class RatiosConfig(BaseModel):
     ada_min_pct: float = 2.0
     ev_min_pct: float = 5.0
     compact_max_pct: float = 30.0
+    compact_target_pct: float = 0.0
 
 
 class SetbackConfig(BaseModel):
@@ -55,20 +56,17 @@ class ParkingConfig(BaseModel):
     setback: SetbackConfig = Field(default_factory=SetbackConfig)
     scoring_weights: ScoringWeights = Field(default_factory=ScoringWeights)
     min_stall_overlap: float = 0.85
+    building_footprints: List[List[tuple[float, float]]] = Field(default_factory=list)
+    fire_lanes: List[dict[str, Any]] = Field(default_factory=list)
+    grade_threshold_pct: float = 5.0
 
     @property
     def standard_stall(self) -> StallType:
         return self.stall_types["standard"]
 
     def stripe_width_for(self, stall_angle: int) -> float:
-        dims = {
-            90: (5.5, self.aisle.two_way_width),
-            60: (5.8, 5.5),
-            45: (5.5, 4.0),
-            30: (5.0, self.aisle.one_way_width),
-        }
-        depth, aisle_width = dims.get(stall_angle, (self.standard_stall.depth, self.aisle.two_way_width))
-        return depth + aisle_width + depth
+        depth = self.stall_depth_for(stall_angle)
+        return depth + self.aisle_width_for(stall_angle) + depth
 
     def stall_depth_for(self, stall_angle: int) -> float:
         return {90: 5.5, 60: 5.8, 45: 5.5, 30: 5.0}.get(stall_angle, self.standard_stall.depth)

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from shapely import affinity
-from shapely.geometry import GeometryCollection, MultiPolygon, Polygon, box
+from shapely.geometry import GeometryCollection, LineString, MultiPolygon, Polygon, box
 from shapely.ops import unary_union
 
 from parksolver.config import ParkingConfig
@@ -21,11 +21,31 @@ def _polygons(geom):
     return []
 
 
-def generate_layout(boundary: Polygon, angle: float, stall_angle: int, config: ParkingConfig, site_name: str = "site") -> Layout:
+def _apply_constraints(usable, config: ParkingConfig, origin, angle: float):
+    constrained = usable
+    blockers = []
+    for coords in config.building_footprints:
+        poly = Polygon(coords)
+        if not poly.is_valid:
+            poly = poly.buffer(0)
+        blockers.append(poly.buffer(config.setback.building))
+    for lane in config.fire_lanes:
+        line = lane.get("line") or lane.get("points")
+        if line and len(line) >= 2:
+            clearance = float(lane.get("clearance_m", config.aisle.fire_lane_width))
+            blockers.append(LineString(line).buffer(clearance + 1e-6, cap_style="flat"))
+    if blockers:
+        rotated_blockers = [affinity.rotate(b, -angle, origin=origin, use_radians=False) for b in blockers]
+        constrained = constrained.difference(unary_union(rotated_blockers))
+    return constrained
+
+
+def generate_layout(boundary: Polygon, angle: float, stall_angle: int, config: ParkingConfig, site_name: str = "site", entries: list[dict] | None = None) -> Layout:
     origin = boundary.centroid
     rotated = affinity.rotate(boundary, -angle, origin=origin, use_radians=False)
     setback = config.setback.boundary
     usable = rotated.buffer(-setback) if setback else rotated
+    usable = _apply_constraints(usable, config, origin, angle)
     if usable.is_empty:
         return Layout([], [], angle, stall_angle, site_name=site_name)
 
@@ -51,10 +71,10 @@ def generate_layout(boundary: Polygon, angle: float, stall_angle: int, config: P
                 aisles.append(Aisle(id=f"A{len(aisles)+1:03d}", polygon=poly, direction=direction, stripe=stripe_index))
 
             row_specs = [
-                (box(minx, y, maxx, y + stall_depth), 1),
-                (box(minx, y + stall_depth + aisle_width, maxx, y + stripe_width), -1),
+                box(minx, y, maxx, y + stall_depth),
+                box(minx, y + stall_depth + aisle_width, maxx, y + stripe_width),
             ]
-            for row_rect, _facing in row_specs:
+            for row_rect in row_specs:
                 row_region = row_rect.intersection(usable)
                 x = minx
                 while x + stall_width <= maxx + 1e-9:
@@ -67,13 +87,12 @@ def generate_layout(boundary: Polygon, angle: float, stall_angle: int, config: P
             stripe_index += 1
         y += stripe_width
 
-    # Rotate final geometry back into site coordinates.
     for stall in stalls:
         stall.polygon = affinity.rotate(stall.polygon, angle, origin=origin, use_radians=False)
     for aisle in aisles:
         aisle.polygon = affinity.rotate(aisle.polygon, angle, origin=origin, use_radians=False)
 
-    stalls = assign_types(stalls, config)
+    stalls = assign_types(stalls, config, entries=entries)
     used = unary_union([s.polygon for s in stalls] + [a.polygon for a in aisles]) if (stalls or aisles) else GeometryCollection()
     unused = _polygons(boundary.difference(used))
     return Layout(stalls=stalls, aisles=aisles, angle_deg=angle, stall_angle_deg=stall_angle, site_name=site_name, unused_regions=unused)

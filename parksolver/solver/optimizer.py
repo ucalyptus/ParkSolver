@@ -16,9 +16,11 @@ def solve(
     stall_angles: list[int] | None = None,
 ) -> Layout:
     config = config or ParkingConfig()
+    entries: list[dict] = []
     if isinstance(site, Site):
         boundary = site.boundary
         site_name = site.name
+        entries = site.entries
         if site.setback_m is not None:
             config = config.model_copy(deep=True)
             config.setback.boundary = site.setback_m
@@ -31,7 +33,7 @@ def solve(
     best: Layout | None = None
     for angle in angle_candidates:
         for stall_angle in stall_angle_candidates:
-            layout = generate_layout(boundary, angle, stall_angle, config, site_name=site_name)
+            layout = generate_layout(boundary, angle, stall_angle, config, site_name=site_name, entries=entries)
             layout.score = score_layout(layout, config, site_area=boundary.area)
             if best is None or layout.score > best.score:
                 best = layout

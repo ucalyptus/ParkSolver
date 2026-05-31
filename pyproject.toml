@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "parksolver"
+version = "0.1.0"
+description = "Open-source parking layout generator for arbitrary site boundaries"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "ParkSolver contributors"}]
+dependencies = [
+  "shapely>=2.0",
+  "numpy>=1.24",
+  "pyyaml>=6.0",
+  "click>=8.1",
+  "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+export = ["ezdxf>=1.2", "matplotlib>=3.8", "svgwrite>=1.4"]
+web = ["fastapi>=0.110", "uvicorn>=0.27"]
+
+[project.scripts]
+parksolver = "parksolver.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["parksolver*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
